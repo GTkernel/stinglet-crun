@@ -852,6 +852,7 @@ write_memory_resources (int dirfd, bool cgroup2, runtime_spec_schema_config_linu
   int ret;
   char fmt_buf[32];
   bool memory_limits_written = false;
+  json_map_string_string *limit_per_node;
 
   if (cgroup2 && memory->check_before_update_present && memory->check_before_update)
     {
@@ -885,6 +886,15 @@ write_memory_resources (int dirfd, bool cgroup2, runtime_spec_schema_config_linu
 
       if (limit <= val + val_swap)
         return crun_make_error (err, 0, "cannot set the memory limit lower than its current usage");
+    }
+
+  limit_per_node = memory->limit_per_node; 
+  if (limit_per_node)
+    {
+      for (size_t i = 0; i < limit_per_node->len; i++)
+        {
+          printf("matte2111111111111 %s %s\n", limit_per_node->keys[i], limit_per_node->values[i]);
+        }
     }
 
   if (memory->limit_present)

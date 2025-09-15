@@ -844,6 +844,45 @@ write_memory_swap (int dirfd, bool cgroup2, runtime_spec_schema_config_linux_res
   return ret;
 }
 
+int
+write_max_per_node (int dirfd, json_map_string_string *max_per_node, libcrun_error_t *err)
+{
+  int fd, len;
+  ssize_t written;
+  char content[32];
+
+  fd = openat(dirfd, "memory.max_per_node", O_WRONLY);
+  if (UNLIKELY (fd < 0))
+    return fd;
+  
+  for (size_t i = 0; i < max_per_node->len; i++)
+    {
+      len = snprintf (content, sizeof (content), "%s %s\n", max_per_node->keys[i], max_per_node->values[i]);
+
+      if (UNLIKELY (len >= (int) sizeof (content)))
+        {
+          close(fd);
+          return crun_make_error (err, 0, "internal error: static buffer too small");
+        }
+
+      if (UNLIKELY (len < 0))
+        {
+          close(fd);
+          return len;
+        }
+      
+      written = write(fd, content, len);
+      if (UNLIKELY (written < len))
+        {
+          close(fd);
+          return (int) written;
+        }
+    }
+
+  close(fd);
+  return 0;
+}
+
 static int
 write_memory_resources (int dirfd, bool cgroup2, runtime_spec_schema_config_linux_resources_memory *memory,
                         libcrun_error_t *err)
@@ -888,22 +927,15 @@ write_memory_resources (int dirfd, bool cgroup2, runtime_spec_schema_config_linu
         return crun_make_error (err, 0, "cannot set the memory limit lower than its current usage");
     }
 
-  FILE *f = fopen("/users/molivi3/tstfile.txt", "a");
-  if (!f) return 1;
   limit_per_node = memory->limit_per_node; 
-  if (limit_per_node)
-    fprintf(f, "len %lu\n", limit_per_node->len);
-  else
-    fprintf(f, "null\n");
-  if (limit_per_node)
+  if (limit_per_node && limit_per_node->len > 0)
     {
-      for (size_t i = 0; i < limit_per_node->len; i++)
+      ret = write_max_per_node(dirfd, limit_per_node, err);
+      if (UNLIKELY (ret < 0))
         {
-          fprintf(f, "key%lu %s\n", i, limit_per_node->keys[i]);
-          fprintf(f, "value%lu %s\n", i, limit_per_node->values[i]);
+          return ret;
         }
     }
-  fclose(f);
 
   if (memory->limit_present)
     {
@@ -1007,7 +1039,7 @@ write_memory_resources (int dirfd, bool cgroup2, runtime_spec_schema_config_linu
     }
 
   return 0;
-}
+} 
 
 int
 write_cpu_burst (int cpu_dirfd, bool cgroup2, runtime_spec_schema_config_linux_resources_cpu *cpu,

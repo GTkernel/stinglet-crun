@@ -1,0 +1,17 @@
+{
+    "linux": {
+        "properties": {
+            "resources": {
+                "properties": {
+                    "memory": {
+                        "properties": {
+                            "limitPerNode": {
+                                "$ref": "defs.json#/definitions/mapStringString"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

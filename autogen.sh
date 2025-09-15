@@ -8,4 +8,4 @@ mkdir -p m4
 
 git submodule update --init --recursive
 
-exec autoreconf -fi
+exec sh -c 'autoreconf -fi && ./add-memory-limit-per-node-to-oci-spec.sh'

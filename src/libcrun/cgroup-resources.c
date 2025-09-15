@@ -888,14 +888,22 @@ write_memory_resources (int dirfd, bool cgroup2, runtime_spec_schema_config_linu
         return crun_make_error (err, 0, "cannot set the memory limit lower than its current usage");
     }
 
+  FILE *f = fopen("/users/molivi3/tstfile.txt", "a");
+  if (!f) return 1;
   limit_per_node = memory->limit_per_node; 
+  if (limit_per_node)
+    fprintf(f, "len %lu\n", limit_per_node->len);
+  else
+    fprintf(f, "null\n");
   if (limit_per_node)
     {
       for (size_t i = 0; i < limit_per_node->len; i++)
         {
-          printf("matte2111111111111 %s %s\n", limit_per_node->keys[i], limit_per_node->values[i]);
+          fprintf(f, "key%lu %s\n", i, limit_per_node->keys[i]);
+          fprintf(f, "value%lu %s\n", i, limit_per_node->values[i]);
         }
     }
+  fclose(f);
 
   if (memory->limit_present)
     {

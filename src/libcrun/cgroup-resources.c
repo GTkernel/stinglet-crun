@@ -927,16 +927,6 @@ write_memory_resources (int dirfd, bool cgroup2, runtime_spec_schema_config_linu
         return crun_make_error (err, 0, "cannot set the memory limit lower than its current usage");
     }
 
-  limit_per_node = memory->limit_per_node; 
-  if (limit_per_node && limit_per_node->len > 0)
-    {
-      ret = write_max_per_node(dirfd, limit_per_node, err);
-      if (UNLIKELY (ret < 0))
-        {
-          return ret;
-        }
-    }
-
   if (memory->limit_present)
     {
       ret = write_memory (dirfd, cgroup2, memory, err);
@@ -966,6 +956,16 @@ write_memory_resources (int dirfd, bool cgroup2, runtime_spec_schema_config_linu
       ret = write_memory (dirfd, cgroup2, memory, err);
       if (UNLIKELY (ret < 0))
         return ret;
+    }
+  
+  limit_per_node = memory->limit_per_node; 
+  if (limit_per_node && limit_per_node->len > 0)
+    {
+      ret = write_max_per_node(dirfd, limit_per_node, err);
+      if (UNLIKELY (ret < 0))
+        {
+          return ret;
+        }
     }
 
   if (memory->kernel_present)
